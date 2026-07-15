@@ -1,0 +1,541 @@
+<title>The Amu Tea House</title>
+<style>
+  @font-face {
+    font-family: 'Playfair Display';
+    font-style: italic;
+    font-weight: 400 600;
+    font-display: swap;
+    src: local('Playfair Display Italic');
+  }
+
+  :root {
+    --ground: #141210;
+    --card: #1e1a16;
+    --ink: #f0ebe0;
+    --ink-soft: #c8bfaf;
+    --caption: #8a7e6e;
+    --gold: #c4a55a;
+    --gold-deep: #9a7c3f;
+    --gold-bright: #d4b878;
+    --terracotta: #c47a5a;
+    --rule: rgba(154, 124, 63, 0.15);
+    --rule-strong: rgba(154, 124, 63, 0.3);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2 {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    text-wrap: balance;
+  }
+
+  @keyframes softDrift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  @keyframes overlayFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes cardRise {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    8% { opacity: 0.9; }
+    100% { transform: translateY(340px) rotate(220deg); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+  }
+
+  /* ---- intro overlay ---- */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 7, 6, 0.94);
+    backdrop-filter: blur(6px);
+    animation: overlayFade 0.45s ease;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .intro-overlay.hidden { display: none; }
+
+  .confetti-piece {
+    position: absolute;
+    top: -6%;
+    opacity: 0.85;
+    pointer-events: none;
+    animation-name: confettiFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .intro-card {
+    position: relative;
+    text-align: center;
+    padding: 3rem 2.4rem;
+    max-width: 320px;
+    margin: 0 1.5rem;
+    background: var(--card);
+    border: 0.5px solid var(--rule-strong);
+    border-radius: 6px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    animation: cardRise 0.5s ease 0.05s both;
+    cursor: default;
+  }
+  .intro-mark {
+    color: var(--gold);
+    font-size: 15px;
+    letter-spacing: 0.1em;
+  }
+  .intro-card h2 {
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.6rem, 7vw, 2rem);
+    color: var(--ink);
+    margin: 0.9rem 0 0.7rem;
+    line-height: 1.15;
+  }
+  .intro-card p {
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin: 0 0 1.6rem;
+  }
+  .intro-card button {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ground);
+    background: var(--gold);
+    border: none;
+    padding: 1rem 1.8rem;
+    border-radius: 2px;
+    cursor: pointer;
+    min-height: 44px;
+    transition: background 0.2s ease;
+  }
+  .intro-card button:hover,
+  .intro-card button:focus-visible {
+    background: var(--gold-bright);
+  }
+  .intro-card button:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 3px;
+  }
+
+  /* ---- background texture ---- */
+  .paper-lines {
+    position: fixed;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 28px,
+      rgba(196, 165, 90, 0.03) 28px, rgba(196, 165, 90, 0.03) 29px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bunny-fixed {
+    position: fixed;
+    opacity: 0.28;
+    pointer-events: none;
+    z-index: 2;
+    animation: softDrift 6s ease-in-out infinite;
+  }
+  .bunny-fixed.right { bottom: 14px; right: 14px; }
+  .bunny-fixed.left { top: 14px; left: 14px; animation-delay: 1s; }
+  .bunny-fixed svg { display: block; }
+
+  @media (max-width: 420px) {
+    .bunny-fixed svg { width: 128px; height: 65px; }
+  }
+
+  /* ---- content ---- */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 3.5rem 2.25rem 4.5rem;
+  }
+
+  header { text-align: center; margin-bottom: 2.75rem; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 1.1rem;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 8vw, 3rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.08;
+    margin: 0 0 0.6rem;
+  }
+
+  .subtitle {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--caption);
+    letter-spacing: 0.06em;
+    margin: 0;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 2.2rem 0;
+  }
+  .divider .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+  }
+  .divider .mark {
+    color: var(--gold);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .section-label {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--caption);
+    margin: 0 0 2.2rem;
+  }
+
+  .blend {
+    margin-bottom: 2.6rem;
+    padding-bottom: 2.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .blend:last-of-type {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .blend-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--gold);
+    letter-spacing: 0.24em;
+    margin: 0 0 0.45rem;
+    display: block;
+  }
+
+  .blend h2 {
+    font-size: clamp(1.35rem, 5vw, 1.7rem);
+    font-weight: 500;
+    font-style: italic;
+    line-height: 1.22;
+    margin: 0 0 0.65rem;
+  }
+
+  .blend-desc {
+    font-size: 16.5px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    margin: 0 0 0.85rem;
+    max-width: 62ch;
+  }
+
+  .blend-ingredients {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--caption);
+    margin: 0;
+  }
+
+  .blend-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    border: 0.5px solid var(--terracotta);
+    padding: 3px 9px;
+    border-radius: 2px;
+    margin-top: 10px;
+    opacity: 0.75;
+  }
+
+  .adjusters {
+    background: var(--card);
+    border: 0.5px solid var(--rule-strong);
+    border-radius: 4px;
+    padding: 1.75rem 1.6rem;
+  }
+  .adjusters-label {
+    font-size: 10px;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 1.1rem;
+    text-align: center;
+  }
+  .adjuster-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .adjuster-row:last-child { border-bottom: none; }
+  .adjuster-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink);
+  }
+  .adjuster-note {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--caption);
+    text-align: right;
+  }
+
+  footer { text-align: center; margin-top: 2.6rem; }
+  footer p {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--caption);
+    line-height: 1.85;
+    margin: 0;
+  }
+</style>
+
+<div class="paper-lines"></div>
+
+<div class="intro-overlay" id="introOverlay">
+  <div id="confettiField"></div>
+  <div class="intro-card" onclick="event.stopPropagation()">
+    <span class="intro-mark">&#10022;</span>
+    <h2>Happy Six Months</h2>
+    <p>Six months of blends, bad puns, one very annoying Prince and one anxious Bunny. Here's to the next pot.</p>
+    <button type="button" id="dismissBtn">Step inside</button>
+  </div>
+</div>
+
+<div class="bunny-fixed right" id="bunnyRight"></div>
+<div class="bunny-fixed left" id="bunnyLeft"></div>
+
+<main>
+  <header>
+    <p class="eyebrow">A six month tasting</p>
+    <h1>The Amu<br>Tea House</h1>
+    <p class="subtitle">Brewed to order &mdash; served with intention</p>
+  </header>
+
+  <div class="divider"><div class="line"></div><span class="mark">&#10022;</span><div class="line"></div></div>
+
+  <p class="section-label">House blends</p>
+
+  <div class="blend">
+    <span class="blend-number">I</span>
+    <h2>The Chinatown Crawl</h2>
+    <p class="blend-desc">Where it started. Earthy, bold, and a little all over the place &mdash; just like that first day. The one that made everything after it inevitable.</p>
+    <p class="blend-ingredients">Black Tea &middot; Burdock Root &middot; Roasted Dandelion Root &middot; Lemon Balm</p>
+  </div>
+
+  <div class="blend">
+    <span class="blend-number">II</span>
+    <h2>Funny&hellip; Sometimes</h2>
+    <p class="blend-desc">Light, a little playful, surprisingly charming. You know the one.</p>
+    <p class="blend-ingredients">Black Tea &middot; Lemon Balm &middot; Spearmint &middot; Rose Petals</p>
+  </div>
+
+  <div class="blend">
+    <span class="blend-number">III</span>
+    <h2>Bunny</h2>
+    <p class="blend-desc">Bright energy on the outside, deep roots underneath. More put together than she lets on. Keeps you moving without trying to.</p>
+    <p class="blend-ingredients">Black Tea &middot; Astragalus Root &middot; Spearmint</p>
+  </div>
+
+  <div class="blend">
+    <span class="blend-number">IV</span>
+    <h2>Okay I Trust You</h2>
+    <p class="blend-desc">The lightest cup on the menu. Soft, herby, no agenda. What it feels like when the anxiety quiets down and she just lets it be good.</p>
+    <p class="blend-ingredients">Lemon Balm &middot; Spearmint &middot; Rose Petals</p>
+  </div>
+
+  <div class="blend">
+    <span class="blend-number">V</span>
+    <h2>Shared Trauma</h2>
+    <p class="blend-desc">He loves it. She tolerates him. Bold, tart, a little chaotic &mdash; exactly what happens when two people decide to figure it out anyway. Order at your own risk.</p>
+    <p class="blend-ingredients">Black Tea &middot; Hibiscus &middot; Spearmint</p>
+    <span class="blend-badge">His blend</span>
+  </div>
+
+  <div class="blend">
+    <span class="blend-number">VI</span>
+    <h2>What Does That Mean</h2>
+    <p class="blend-desc">No caffeine. No rush. Just presence. The one who always wanted to understand. Save this one for the end of the night.</p>
+    <p class="blend-ingredients">Roasted Dandelion Root &middot; Burdock Root &middot; Astragalus &middot; Lemon Balm</p>
+    <span class="blend-badge">Caffeine free</span>
+  </div>
+
+  <div class="divider"><div class="line"></div><span class="mark">&#10022;</span><div class="line"></div></div>
+
+  <div class="adjusters">
+    <p class="adjusters-label">Mood adjusters &mdash; add to any blend</p>
+    <div class="adjuster-row">
+      <span class="adjuster-name">Rose Petal</span>
+      <span class="adjuster-note">a whisper of softness</span>
+    </div>
+    <div class="adjuster-row">
+      <span class="adjuster-name">Jasmine</span>
+      <span class="adjuster-note">for the adventurous order</span>
+    </div>
+  </div>
+
+  <div class="divider"><div class="line"></div><span class="mark">&#10022;</span><div class="line"></div></div>
+
+  <footer>
+    <p>All teas brewed to order.<br>Please inform your host of any sensitivities.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var GOLD = '#c4a55a';
+  var GOLD_DEEP = '#9a7c3f';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs) {
+    var node = document.createElementNS(SVG_NS, tag);
+    for (var key in attrs) node.setAttribute(key, attrs[key]);
+    return node;
+  }
+
+  function buildTrail() {
+    var groundY = 82;
+    var points = [
+      { x: 4, y: groundY }, { x: 24, y: groundY - 16 }, { x: 44, y: groundY },
+      { x: 66, y: groundY - 24 }, { x: 88, y: groundY }, { x: 108, y: groundY - 20 },
+      { x: 128, y: groundY }
+    ];
+    var d = 'M ' + points[0].x + ' ' + points[0].y + ' ';
+    for (var i = 1; i < points.length; i++) {
+      var p0 = points[i - 1], p1 = points[i];
+      var midX = p0.x + (p1.x - p0.x) / 2;
+      d += 'C ' + midX + ' ' + p0.y + ' ' + midX + ' ' + p1.y + ' ' + p1.x + ' ' + p1.y + ' ';
+    }
+    return el('path', {
+      d: d, fill: 'none', stroke: GOLD, 'stroke-width': 2.6,
+      'stroke-dasharray': '1.5 5.5', 'stroke-linecap': 'round', opacity: 0.75
+    });
+  }
+
+  function buildBunny() {
+    var g = el('g', {});
+    g.appendChild(el('ellipse', { cx: 132, cy: 82, rx: 20, ry: 3, fill: GOLD, opacity: 0.15 }));
+    g.appendChild(el('circle', { cx: 110, cy: 63, r: 6, fill: GOLD, opacity: 0.55 }));
+    g.appendChild(el('path', { d: 'M118 78 Q108 80 104 72 Q112 68 122 70 Z', fill: GOLD_DEEP, opacity: 0.7 }));
+    g.appendChild(el('ellipse', { cx: 133, cy: 66, rx: 21, ry: 15, fill: GOLD }));
+    g.appendChild(el('path', { d: 'M142 78 Q150 82 158 78 Q154 74 146 74 Z', fill: GOLD_DEEP, opacity: 0.75 }));
+    g.appendChild(el('circle', { cx: 155, cy: 52, r: 11.5, fill: GOLD }));
+    g.appendChild(el('ellipse', { cx: 151, cy: 31, rx: 3.6, ry: 13, fill: GOLD, transform: 'rotate(-10 151 31)' }));
+    g.appendChild(el('ellipse', { cx: 151, cy: 32, rx: 1.7, ry: 8.5, fill: GOLD_DEEP, opacity: 0.45, transform: 'rotate(-10 151 32)' }));
+    g.appendChild(el('ellipse', { cx: 160, cy: 29, rx: 3.6, ry: 14, fill: GOLD, transform: 'rotate(9 160 29)' }));
+    g.appendChild(el('ellipse', { cx: 160, cy: 30, rx: 1.7, ry: 9, fill: GOLD_DEEP, opacity: 0.45, transform: 'rotate(9 160 30)' }));
+    g.appendChild(el('circle', { cx: 160, cy: 50, r: 1.8, fill: '#1e1a16' }));
+    g.appendChild(el('circle', { cx: 160.6, cy: 49.3, r: 0.6, fill: '#f0ebe0' }));
+    g.appendChild(el('path', { d: 'M167 55 q2 1 0 2.4 q-2 -1 0 -2.4 Z', fill: GOLD_DEEP }));
+    return g;
+  }
+
+  function buildScene(mirrored) {
+    var svg = el('svg', { width: 190, height: 96, viewBox: '0 0 190 96' });
+    svg.style.display = 'block';
+    if (mirrored) {
+      var g = el('g', { transform: 'translate(190,0) scale(-1,1)' });
+      g.appendChild(buildTrail());
+      g.appendChild(buildBunny());
+      svg.appendChild(g);
+    } else {
+      svg.appendChild(buildTrail());
+      svg.appendChild(buildBunny());
+    }
+    return svg;
+  }
+
+  document.getElementById('bunnyRight').appendChild(buildScene(false));
+  document.getElementById('bunnyLeft').appendChild(buildScene(true));
+
+  var confettiColors = ['#c4a55a', '#c47a5a', '#c8bfaf'];
+  var confettiShapes = ['50%', '2px'];
+  var confettiCount = 18;
+  var field = document.getElementById('confettiField');
+  field.style.position = 'absolute';
+  field.style.inset = '0';
+  field.style.pointerEvents = 'none';
+
+  for (var i = 0; i < confettiCount; i++) {
+    var seed = i * 37;
+    var jitter = (seed % 11) - 5;
+    var left = Math.max(2, Math.min(98, (i / confettiCount) * 100 + jitter));
+    var delay = ((seed * 1.3) % 30) / 10;
+    var duration = 2.6 + ((seed * 0.7) % 14) / 10;
+    var size = 5 + (i % 4) * 1.6;
+    var rotate = (seed * 5) % 360;
+    var color = confettiColors[i % confettiColors.length];
+    var radius = confettiShapes[i % 2];
+
+    var piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = left + '%';
+    piece.style.width = size + 'px';
+    piece.style.height = size + 'px';
+    piece.style.background = color;
+    piece.style.borderRadius = radius;
+    piece.style.transform = 'rotate(' + rotate + 'deg)';
+    piece.style.animationDuration = duration + 's';
+    piece.style.animationDelay = delay + 's';
+    field.appendChild(piece);
+  }
+
+  var overlay = document.getElementById('introOverlay');
+  function dismiss() { overlay.classList.add('hidden'); }
+  overlay.addEventListener('click', dismiss);
+  document.getElementById('dismissBtn').addEventListener('click', dismiss);
+})();
+</script>
